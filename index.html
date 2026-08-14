@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мета-анализ родовой травмы и повреждений головного мозга у новорожденных</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                            800: '#0c4a6e',
+                            900: '#0f172a',
+                        },
+                        teal: {
+                            500: '#0d9488',
+                            600: '#0d9488',
+                        },
+                        rose: {
+                            500: '#e11d48',
+                            600: '#be123c',
+                        },
+                        amber: {
+                            500: '#f59e0b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+        .plotly-container {
+            position: relative;
+            width: 100%;
+            height: 340px;
+            max-height: 400px;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-sky-500 selection:text-white">
+
+    <nav class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md text-white border-b border-slate-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <span class="text-2xl">🧠</span>
+                    <div>
+                        <span class="font-bold text-lg tracking-tight bg-gradient-to-r from-sky-400 to-teal-300 bg-clip-text text-transparent">НЕЙРО-МЕТА</span>
+                        <span class="text-xs block text-slate-400" id="nav-subtitle">Анализ родовой травмы новорожденных</span>
+                    </div>
+                </div>
+
+                <div class="hidden md:flex space-x-1 lg:space-x-3 text-xs font-medium text-slate-300">
+                    <a href="#overview" class="px-2.5 py-1.5 rounded-md hover:text-sky-400 hover:bg-slate-800 transition" id="nav-1">Обзор</a>
+                    <a href="#epidemiology" class="px-2.5 py-1.5 rounded-md hover:text-sky-400 hover:bg-slate-800 transition" id="nav-2">Эпидемиология</a>
+                    <a href="#hemorrhage" class="px-2.5 py-1.5 rounded-md hover:text-sky-400 hover:bg-slate-800 transition" id="nav-3">Кровоизлияния</a>
+                    <a href="#pathophysiology" class="px-2.5 py-1.5 rounded-md hover:text-sky-400 hover:bg-slate-800 transition" id="nav-4">Молекулярные механизмы</a>
+                    <a href="#sequelae" class="px-2.5 py-1.5 rounded-md hover:text-sky-400 hover:bg-slate-800 transition" id="nav-5">Отдаленные исходы</a>
+                    <a href="#cooling" class="px-2.5 py-1.5 rounded-md hover:text-sky-400 hover:bg-slate-800 transition" id="nav-6">Гипотермия</a>
+                </div>
+
+                <div class="flex items-center space-x-1 bg-slate-800 p-1 rounded-lg border border-slate-700">
+                    <button onclick="setLanguage('ru')" id="btn-ru" class="px-2.5 py-1 text-xs font-bold rounded transition bg-sky-600 text-white shadow">RU</button>
+                    <button onclick="setLanguage('en')" id="btn-en" class="px-2.5 py-1 text-xs font-bold rounded transition text-slate-400 hover:text-white">EN</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header id="overview" class="bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800 text-white pt-12 pb-20 px-4 sm:px-6 lg:px-8 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-400 text-xs font-semibold mb-6">
+                <span id="badge-meta">🔬 СИНТЕЗ МЕТА-АНАЛИЗОВ</span>
+                <span>•</span>
+                <span id="badge-global">ГЛОБАЛЬНЫЕ АКУШЕРСКИЕ И НЕВРОЛОГИЧЕСКИЕ ДАННЫЕ</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight max-w-4xl" id="hero-title">
+                Родовая травма и повреждения мозга новорожденных: <br>
+                <span class="bg-gradient-to-r from-sky-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent" id="hero-subtitle">От ранних кровоизлияний до отдаленных исходов</span>
+            </h1>
+            <p class="mt-4 text-slate-300 text-base sm:text-lg max-w-3xl leading-relaxed" id="hero-desc">
+                Комплексный систематический анализ биомеханики родов, спектра внутричерепных кровоизлияний, возрастной динамики хлоридных котранспортеров ($NKCC1/KCC2$) и долгосрочных нейропсихиатрических исходов (РАС, СДВГ, шизофрения).
+            </p>
+
+            <div class="flex flex-wrap gap-3 mt-6">
+                <a href="Neonatal%20Brain%20Trauma%20Meta-Analysis_ru.docx" download
+                   class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold transition shadow-lg shadow-sky-900/30">
+                    📄 Скачать полный отчёт (RU, .docx)
+                </a>
+                <a href="Neonatal%20Brain%20Trauma%20Meta-Analysis_en.docx" download
+                   class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-sm font-semibold transition border border-slate-600">
+                    📄 Download Full Report (EN, .docx)
+                </a>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mt-10">
+                <div class="bg-slate-800/80 backdrop-blur border border-slate-700/60 rounded-xl p-5 hover:border-sky-500/50 transition">
+                    <div class="text-xs font-medium text-slate-400 uppercase tracking-wider" id="kpi1-label">Травматизм Развитые/РС</div>
+                    <div class="text-2xl sm:text-3xl font-extrabold text-sky-400 mt-2">16.6 - 52.9</div>
+                    <div class="text-xs text-slate-400 mt-1" id="kpi1-sub">на 1 000 родов</div>
+                </div>
+
+                <div class="bg-slate-800/80 backdrop-blur border border-slate-700/60 rounded-xl p-5 hover:border-sky-500/50 transition">
+                    <div class="text-xs font-medium text-slate-400 uppercase tracking-wider" id="kpi2-label">Бессимптомные СДК</div>
+                    <div class="text-2xl sm:text-3xl font-extrabold text-teal-400 mt-2">26% - 46%</div>
+                    <div class="text-xs text-slate-400 mt-1" id="kpi2-sub">при естественных родах</div>
+                </div>
+
+                <div class="bg-slate-800/80 backdrop-blur border border-slate-700/60 rounded-xl p-5 hover:border-sky-500/50 transition">
+                    <div class="text-xs font-medium text-slate-400 uppercase tracking-wider" id="kpi3-label">Асфиксия -> Риск РАС</div>
+                    <div class="text-2xl sm:text-3xl font-extrabold text-rose-400 mt-2">12.6x - 13.4x</div>
+                    <div class="text-xs text-slate-400 mt-1" id="kpi3-sub">повышение риска РАС</div>
+                </div>
+
+                <div class="bg-slate-800/80 backdrop-blur border border-slate-700/60 rounded-xl p-5 hover:border-sky-500/50 transition">
+                    <div class="text-xs font-medium text-slate-400 uppercase tracking-wider" id="kpi4-label">ВЖК III/IV ст. -> ДЦП</div>
+                    <div class="text-2xl sm:text-3xl font-extrabold text-amber-400 mt-2">8.13x</div>
+                    <div class="text-xs text-slate-400 mt-1" id="kpi4-sub">отношение шансов ДЦП</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
+
+        <section id="epidemiology" class="scroll-mt-20">
+            <div class="border-l-4 border-sky-500 pl-4 mb-8">
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900" id="sec1-title">1. Эпидемиология, факторы риска и акушерско-неонатальная система</h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-1" id="sec1-desc">
+                    Механические силы, возникающие при прохождении через родовые пути, могут вызывать тяжелые структурные повреждения. Оперативное родоразрешение, анатомическое несоответствие и затяжные роды провоцируют резкий рост травматизма.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <div class="lg:col-span-7 bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-slate-800 text-base sm:text-lg" id="chart1-title">Акушерские факторы риска родовой травмы</h3>
+                        <span class="text-xs font-medium px-2.5 py-1 rounded bg-slate-100 text-slate-600" id="chart1-badge">Скорректированное ОШ (aOR)</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartObstetricRisks"></canvas>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-4 leading-relaxed" id="chart1-insight">
+                        <strong class="text-slate-700">Аналитический вывод:</strong> Дистоция плечиков является главным ведущим фактором механического риска (aOR 6.11), за которой следуют затяжные роды (aOR 5.45) и макросомия плода (aOR 5.06).
+                    </p>
+                </div>
+
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="text-xl">🌍</span>
+                            <h3 class="font-bold text-slate-800 text-base" id="card-disp-title">Глобальное неравенство в частоте родовой травмы</h3>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed" id="card-disp-desc">
+                            В то время как развитые страны (например, Финляндия) снизили показатели до <strong class="text-slate-800">16.6 на 1 000</strong>, в развивающихся странах бремя достигает <strong class="text-slate-800">34.0 на 1 000</strong>, а в Африке к югу от Сахары — <strong class="text-rose-600 font-semibold">52.9 на 1 000</strong>.
+                        </p>
+                        <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-2 gap-4 text-center">
+                            <div class="bg-slate-50 p-3 rounded-lg">
+                                <span class="block text-xs text-slate-500" id="stat-us-label">Частота в США</span>
+                                <span class="font-bold text-slate-800 text-sm">24.3 - 31.1 / 1k</span>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-lg">
+                                <span class="block text-xs text-slate-500" id="stat-ca-label">Частота в Канаде</span>
+                                <span class="font-bold text-slate-800 text-sm">9.6 / 1k</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-6 shadow-md">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="text-xl">❤️‍🩹</span>
+                            <h3 class="font-bold text-sky-400 text-base" id="card-psy-title">Психологическая травма матери</h3>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4" id="card-psy-desc">
+                            Родовая травма затрагивает обоих участников родов. Осложненные роды и экстренная госпитализация ребенка в ОРИТ приводят к выраженному ПТСР у матерей.
+                        </p>
+                        <div class="space-y-3">
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-slate-300" id="prog1-label">Воспринимают роды как травму</span>
+                                    <span class="text-sky-400">50.0%</span>
+                                </div>
+                                <div class="w-full bg-slate-700 h-2 rounded-full overflow-hidden">
+                                    <div class="bg-sky-400 h-full rounded-full" style="width: 50%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-slate-300" id="prog2-label">Симптомы посттравматического стресса</span>
+                                    <span class="text-teal-300">12.3%</span>
+                                </div>
+                                <div class="w-full bg-slate-700 h-2 rounded-full overflow-hidden">
+                                    <div class="bg-teal-300 h-full rounded-full" style="width: 12.3%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-slate-300" id="prog3-label">Послеродовой ПТСР (клинический)</span>
+                                    <span class="text-rose-400">4.7%</span>
+                                </div>
+                                <div class="w-full bg-slate-700 h-2 rounded-full overflow-hidden">
+                                    <div class="bg-rose-400 h-full rounded-full" style="width: 4.7%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="hemorrhage" class="scroll-mt-20">
+            <div class="border-l-4 border-teal-500 pl-4 mb-8">
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900" id="sec2-title">2. Ранние осложнения: спектр перинатальных кровоизлияний</h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-1" id="sec2-desc">
+                    Повреждения сосудов варьируются от бессимптомных физиологических субдуральных гематом до катастрофических разрывов сосудов герминативного матрикса и субгалеального пространства.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded bg-teal-100 text-teal-800" id="sdh-badge">ДОБРОКАЧЕСТВЕННОЕ</span>
+                            <span class="text-xs text-slate-400" id="sdh-sub">Доношенные</span>
+                        </div>
+                        <h3 class="font-bold text-slate-800 text-lg mb-2" id="sdh-title">Субдуральное кровоизлияние (СДК)</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-4" id="sdh-desc">
+                            МРТ выявляет родовые СДК у <strong class="text-slate-800">26%–46%</strong> здоровых доношенных новорожденных вследствие натяжения мостиковых вен при конфигурации головки.
+                        </p>
+                        <div class="chart-container" style="height: 220px;">
+                            <canvas id="chartSDHLocation"></canvas>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 bg-slate-50 p-3 rounded-lg text-xs text-slate-600" id="sdh-outcome">
+                        <strong>Исход:</strong> Полное рассасывание за 25–30 дней. Отсутствие когнитивного дефицита в 24 месяца.
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded bg-rose-100 text-rose-800" id="sgh-badge">ОСТРАЯ УГРОЗА</span>
+                            <span class="text-xs text-slate-400" id="sgh-sub">Вакуум-экстракция</span>
+                        </div>
+                        <h3 class="font-bold text-slate-800 text-lg mb-2" id="sgh-title">Субгалеальное кровоизлияние (СГК)</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-3" id="sgh-desc">
+                            Разрыв эмиссарных вен в рыхлую апоневротическую ткань. Может вмещать до <strong class="text-rose-600">50% объема циркулирующей крови</strong>.
+                        </p>
+
+                        <div class="space-y-2 my-4">
+                            <div class="p-2.5 bg-slate-50 rounded-lg flex items-center justify-between text-xs">
+                                <span class="text-slate-600" id="sgh-rate1-label">При спонтанных родах</span>
+                                <span class="font-bold text-slate-800">0.4 / 1 000</span>
+                            </div>
+                            <div class="p-2.5 bg-rose-50 border border-rose-100 rounded-lg flex items-center justify-between text-xs">
+                                <span class="text-rose-900 font-medium" id="sgh-rate2-label">При вакуум-экстракции</span>
+                                <span class="font-bold text-rose-700">5.9 / 1 000 (15x)</span>
+                            </div>
+                            <div class="p-2.5 bg-amber-50 border border-amber-100 rounded-lg flex items-center justify-between text-xs">
+                                <span class="text-amber-900 font-medium" id="sgh-rate3-label">Последовательно Вакуум+Щипцы</span>
+                                <span class="font-bold text-amber-700">aOR 4.1 Травма</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 bg-rose-50/50 p-3 rounded-lg text-xs text-rose-900" id="sgh-warn">
+                        <strong>Предупреждение:</strong> Соскальзывание чашечки вакуума вызывает сдвиговые деформации, шок и ДВС-синдром.
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded bg-sky-100 text-sky-800" id="ivh-badge">ГЕРМИНАТИВНЫЙ МАТРИКС</span>
+                            <span class="text-xs text-slate-400" id="ivh-sub">Недоношенные (&lt;37 нед)</span>
+                        </div>
+                        <h3 class="font-bold text-slate-800 text-lg mb-2" id="ivh-title">Внутрижелудочковое кровоизлияние (ВЖК)</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-3" id="ivh-desc">
+                            Поражает <strong class="text-slate-800">20–25%</strong> детей с ОНМТ (&lt;1500г) и до <strong class="text-slate-800">50%</strong> с ЭНМТ (&lt;750г) из-за незрелости ауторегуляции.
+                        </p>
+
+                        <div class="space-y-2 text-xs">
+                            <div class="flex justify-between items-center p-2 bg-slate-50 rounded">
+                                <span class="text-slate-600" id="ivh-f1">Перинатальная асфиксия</span>
+                                <span class="font-bold text-slate-800">aOR 12.3</span>
+                            </div>
+                            <div class="flex justify-between items-center p-2 bg-slate-50 rounded">
+                                <span class="text-slate-600" id="ivh-f2">Гиперкапния / Колебания pCO2</span>
+                                <span class="font-bold text-slate-800">aOR 29.4</span>
+                            </div>
+                            <div class="flex justify-between items-center p-2 bg-slate-50 rounded">
+                                <span class="text-slate-600" id="ivh-f3">Инвазивная ИВЛ</span>
+                                <span class="font-bold text-slate-800">aOR 19.9</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 bg-slate-50 p-3 rounded-lg text-xs text-slate-600" id="ivh-outcome">
+                        <strong>Отдаленный результат:</strong> Тяжелые ВЖК III/IV ст. повышают шанс развития ДЦП в <strong class="text-slate-800">8.13 раза</strong>.
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-lg" id="plotly1-title">Перинатальные вмешательства, влияющие на риск тяжелого ВЖК</h3>
+                        <p class="text-xs text-slate-500" id="plotly1-sub">Отношение рисков (RR) по данным мета-анализов</p>
+                    </div>
+                    <span class="text-xs font-semibold px-3 py-1 bg-sky-50 text-sky-700 rounded-full border border-sky-200 self-start sm:self-auto" id="plotly1-badge">
+                        Рендеринг Plotly WebGL
+                    </span>
+                </div>
+                <div id="plotlyIVHInterventions" class="plotly-container"></div>
+                <p class="text-xs text-slate-500 mt-2" id="plotly1-desc">
+                    <strong class="text-slate-700">Клинический вывод:</strong> Антеннатальные кортикостероиды (RR 0.54) и объёмная ИВЛ (RR 0.51) снижают риск тяжелого ВЖК почти вдвое. Сцеживание пуповины (RR 1.82) у экстремально недоношенных повышает риск за счет перепадов венозного давления.
+                </p>
+            </div>
+        </section>
+
+        <section id="pathophysiology" class="scroll-mt-20">
+            <div class="border-l-4 border-indigo-500 pl-4 mb-8">
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900" id="sec3-title">3. Молекулярная патофизиология: хлоридные котранспортеры и парадокс ГАМК</h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-1" id="sec3-desc">
+                    Травматическая асфиксия и ГИЭ нарушают онтогенетическое созревание градиента хлора, из-за чего фенобарбитал парадоксально усиливает судорожную активность.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-6 bg-slate-900 text-white rounded-2xl p-6 shadow-xl border border-slate-800 space-y-6">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                        <span class="text-xs font-bold tracking-widest text-indigo-400 uppercase" id="diag-tag">СХЕМА СИНАПТИЧЕСКОГО МЕХАНИЗМА</span>
+                        <span class="text-xs text-slate-400">NKCC1 vs KCC2</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                        <div class="bg-slate-800/90 p-4 rounded-xl border border-slate-700">
+                            <div class="font-bold text-teal-400 text-sm mb-2" id="cell1-title">Зрелый мозг</div>
+                            <ul class="space-y-1.5 text-slate-300" id="cell1-list">
+                                <li>• Высокий <strong>KCC2</strong> (Экспорт Cl-)</li>
+                                <li>• Низкий <strong>NKCC1</strong> (Импорт Cl-)</li>
+                                <li>• Низкий внутриклеточный [Cl-]i</li>
+                                <li class="pt-2 text-teal-300 font-semibold border-t border-slate-700">ГАМК &rarr; Вход Cl- &rarr; Гиперполяризация (Торможение)</li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-slate-800/90 p-4 rounded-xl border border-rose-900/50">
+                            <div class="font-bold text-rose-400 text-sm mb-2" id="cell2-title">Травмированный мозг</div>
+                            <ul class="space-y-1.5 text-slate-300" id="cell2-list">
+                                <li>• Высокий <strong>NKCC1</strong> (Импорт Cl-)</li>
+                                <li>• Низкий <strong>KCC2</strong> (Экспорт Cl-)</li>
+                                <li>• Высокий внутриклеточный [Cl-]i</li>
+                                <li class="pt-2 text-rose-300 font-semibold border-t border-slate-700">ГАМК &rarr; Выход Cl- &rarr; Деполяризация (Возбуждение!)</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="bg-rose-950/40 border border-rose-800/50 p-4 rounded-xl text-xs space-y-2">
+                        <div class="flex items-center gap-2 font-bold text-rose-300 text-sm">
+                            <span>⚠️</span>
+                            <span id="pheno-title">Парадокс фенобарбитала</span>
+                        </div>
+                        <p class="text-slate-300 leading-relaxed" id="pheno-desc">
+                            Фенобарбитал открывает каналы GABA_A. В нейроне новорожденного с избытком хлора это вызывает <strong class="text-rose-200">массивный выход ионов хлора</strong>, ускоряя деполяризацию и усиливая судороги.
+                        </p>
+                    </div>
+
+                    <div class="p-3 bg-indigo-950/40 border border-indigo-800/50 rounded-xl text-xs text-indigo-200" id="target-note">
+                        <strong>Терапевтическая мишень:</strong> Исследования сосредоточены на селективных активаторах <strong>KCC2 (например, CLP-257)</strong> для выведения хлора из клеток.
+                    </div>
+                </div>
+
+                <div class="lg:col-span-6 bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-bold text-slate-800 text-base sm:text-lg" id="chart4-title">Профиль экспрессии котранспортеров</h3>
+                        <span class="text-xs bg-indigo-50 text-indigo-700 font-semibold px-2.5 py-1 rounded" id="chart4-badge">Онтогенез и Травма</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartCotransporters"></canvas>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-4 leading-relaxed" id="chart4-desc">
+                        <strong class="text-slate-700">Интерпретация:</strong> Ишемическая травма (красный контур) подавляет зрелый KCC2 и реактивирует эмбриональный NKCC1, возвращая мозг к судорожному состоянию.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="sequelae" class="scroll-mt-20">
+            <div class="border-l-4 border-rose-500 pl-4 mb-8">
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900" id="sec4-title">4. Отдаленные осложнения: нейроонтогенетические и психиатрические исходы</h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-1" id="sec4-desc">
+                    Раннее механическое и гипоксическое повреждение запускает стойкие изменения синаптического прунинга, нейровоспаления и функциональной связности мозга.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-7 bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-lg" id="chart5-title">Факторы риска расстройств аутистического спектра (РАС)</h3>
+                                <p class="text-xs text-slate-500" id="chart5-sub">Отношение шансов (ОШ) по данным когортных исследований</p>
+                            </div>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded bg-rose-100 text-rose-800" id="chart5-badge">Модель двух ударов</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="chartASDRisks"></canvas>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-4 leading-relaxed" id="chart5-desc">
+                        <strong class="text-slate-700">Эпидемиологические данные:</strong> Неонатальный сепсис (ОШ 16.0) и тяжелая асфиксия (ОШ 12.6–13.4) являются сильнейшими интранатальными триггерами РАС.
+                    </p>
+                </div>
+
+                <div class="lg:col-span-5 bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-base sm:text-lg" id="plotly2-title">Риск СДВГ в зависимости от гестационного возраста</h3>
+                                <p class="text-xs text-slate-500" id="plotly2-sub">Шведский национальный регистр (4 млн человек)</p>
+                            </div>
+                            <span class="text-xs font-semibold px-2.5 py-1 bg-amber-50 text-amber-700 rounded" id="plotly2-badge">Распространенность %</span>
+                        </div>
+                        <div id="plotlyADHDGradient" class="plotly-container" style="height: 280px;"></div>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2" id="plotly2-desc">
+                        <strong class="text-slate-700">Нарушения нейросетей:</strong> МРТ в покое показывает, что недоношенность нарушает антикорреляцию между сетью внимания и дефолт-системой мозга.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+                <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl p-6 shadow-md border border-slate-800">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2">
+                            <span class="text-2xl">🧠</span>
+                            <h3 class="font-bold text-sky-400 text-lg" id="card-schiz-title">Шизофрения и психозы</h3>
+                        </div>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded bg-indigo-900/80 text-indigo-300" id="card-schiz-badge">Акушерская гипотеза</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4" id="card-schiz-desc">
+                        Ранние нейроонтогенетические повреждения остаются скрытыми до периода синаптического прунинга в юношеском возрасте.
+                    </p>
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div class="p-3 bg-slate-800/80 rounded-xl border border-slate-700">
+                            <span class="block text-slate-400" id="schiz-stat1-label">Органическое поражение</span>
+                            <span class="text-xl font-extrabold text-sky-400 mt-1 block">ОШ 6.9</span>
+                            <span class="text-[10px] text-slate-400">4.8% против 0.7% в популяции</span>
+                        </div>
+                        <div class="p-3 bg-slate-800/80 rounded-xl border border-slate-700">
+                            <span class="block text-slate-400" id="schiz-stat2-label">Тяжелая интранатальная гипоксия</span>
+                            <span class="text-xl font-extrabold text-teal-300 mt-1 block">ОШ 1.63</span>
+                            <span class="text-[10px] text-slate-400">Мета-анализ когорт</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-6 shadow-md border border-slate-800">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2">
+                            <span class="text-2xl">🦾</span>
+                            <h3 class="font-bold text-amber-400 text-lg" id="card-cp-title">Детский церебральный паралич (ДЦП)</h3>
+                        </div>
+                        <span class="text-xs font-semibold px-2.5 py-1 rounded bg-amber-900/60 text-amber-300" id="card-cp-badge">Структурный дефект</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4" id="card-cp-desc">
+                        Перивентрикулярная лейкомаляция (ПВЛ) и ВЖК тяжелой степени разрушают кортикоспинальные тракты.
+                    </p>
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div class="p-3 bg-slate-800/80 rounded-xl border border-slate-700">
+                            <span class="block text-slate-400" id="cp-stat1-label">ВЖК III/IV ст. -> ДЦП</span>
+                            <span class="text-xl font-extrabold text-amber-400 mt-1 block">ОШ 8.13</span>
+                            <span class="text-[10px] text-slate-400">Восьмикратный риск</span>
+                        </div>
+                        <div class="p-3 bg-slate-800/80 rounded-xl border border-slate-700">
+                            <span class="block text-slate-400" id="cp-stat2-label">Когнитивный дефицит</span>
+                            <span class="text-xl font-extrabold text-rose-400 mt-1 block">ОШ 3.69</span>
+                            <span class="text-[10px] text-slate-400">Сохраняется в подростковом возрасте</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="cooling" class="scroll-mt-20">
+            <div class="border-l-4 border-amber-500 pl-4 mb-8">
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900" id="sec5-title">5. Клинический протокол гипотермии и матрица риска кровотечений</h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-1" id="sec5-desc">
+                    Терапевтическая гипотермия снижает смертность при ГИЭ, но несет смертельную угрозу при наличии активного травматического кровотечения.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-5 bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="text-2xl">❄️</span>
+                            <h3 class="font-bold text-slate-800 text-lg" id="cool-prot-title">Протокол гипотермии</h3>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-4" id="cool-prot-desc">
+                            Охлаждение до <strong class="text-slate-800">33.0°C – 34.0°C на 72 часа</strong> замедляет апоптоз при вторичной энергетической недостаточности.
+                        </p>
+
+                        <div class="space-y-3 text-xs">
+                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                                <div class="font-bold text-slate-800 mb-1" id="cool-inc-title">Критерии включения:</div>
+                                <ul class="list-disc list-inside space-y-1 text-slate-600" id="cool-inc-list">
+                                    <li>Срок гестации &ge; 36 недель</li>
+                                    <li>Начало строго в первые &le; 6 часов жизни</li>
+                                    <li>Оценка по Апгар &le; 5 на 10 мин или выраженный ацидоз (pH &lt; 7.00)</li>
+                                    <li>Клиническая энцефалопатия средней/тяжелой степени</li>
+                                </ul>
+                            </div>
+
+                            <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl">
+                                <div class="font-bold text-amber-900 mb-1" id="cool-exc-title">Абсолютные противопоказания:</div>
+                                <ul class="list-disc list-inside space-y-1 text-amber-800" id="cool-exc-list">
+                                    <li>Глубокая недоношенность (&lt;34 недель)</li>
+                                    <li>Масса тела при рождении &lt;1 750 г</li>
+                                    <li><strong class="text-rose-700">Активное массивное кровотечение</strong></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 bg-slate-900 text-white rounded-2xl p-6 shadow-xl border border-slate-800 flex flex-col justify-between space-y-6">
+                    <div>
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="text-2xl">🩸</span>
+                                <h3 class="font-bold text-rose-400 text-lg" id="coag-title">Риск гипотермической коагулопатии</h3>
+                            </div>
+                            <span class="text-xs font-bold px-2.5 py-1 rounded bg-rose-950 border border-rose-800 text-rose-300" id="coag-badge">КРИТИЧЕСКАЯ БЕЗОПАСНОСТЬ</span>
+                        </div>
+
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mt-4" id="coag-desc">
+                            Гипотермия угнетает ферменты свертывания и вызывает дисфункцию тромбоцитов. При недиагностированном субгалеальном кровоизлиянии охлаждение может привести к смертельному обескровливанию.
+                        </p>
+
+                        <div class="grid grid-cols-3 gap-3 mt-6 text-center text-xs">
+                            <div class="bg-slate-800 p-3 rounded-xl border border-slate-700">
+                                <span class="text-slate-400 block text-[10px]" id="coag-p1-label">Порог тромбоцитов</span>
+                                <span class="text-amber-400 font-extrabold text-sm sm:text-base mt-1 block">&lt; 130 × 10⁹/л</span>
+                                <span class="text-[9px] text-slate-500" id="coag-p1-sub">Показана трансфузия</span>
+                            </div>
+
+                            <div class="bg-slate-800 p-3 rounded-xl border border-slate-700">
+                                <span class="text-slate-400 block text-[10px]" id="coag-p2-label">Минимум фибриногена</span>
+                                <span class="text-rose-400 font-extrabold text-sm sm:text-base mt-1 block">&lt; 1.5 г/л</span>
+                                <span class="text-[9px] text-slate-500" id="coag-p2-sub">Криопреципитат</span>
+                            </div>
+
+                            <div class="bg-slate-800 p-3 rounded-xl border border-slate-700">
+                                <span class="text-slate-400 block text-[10px]" id="coag-p3-label">Коагулограмма</span>
+                                <span class="text-teal-300 font-extrabold text-sm sm:text-base mt-1 block">МНО &gt; 2.0</span>
+                                <span class="text-[9px] text-slate-500" id="coag-p3-sub">Удлинение АЧТВ</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 bg-rose-950/50 border border-rose-800/60 rounded-xl text-xs space-y-1">
+                        <div class="font-bold text-rose-300" id="rule-title">Обязательное правило визуализации:</div>
+                        <p class="text-slate-300 leading-relaxed" id="rule-desc">
+                            НСГ часто пропускает субгалеальные гематомы. УЗИ мягких тканей черепа, КТ/МРТ и коррекция коагулограммы должны предшествовать гипотермии при наличии родовой травмы.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-12 border-t border-slate-800 text-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div class="flex items-center space-x-2">
+                    <span class="text-xl">🧠</span>
+                    <span class="font-bold text-slate-200 text-sm" id="footer-title">Мета-аналитическая панель родовой травмы новорожденных</span>
+                </div>
+                <p class="text-slate-500 text-center sm:text-right" id="footer-sub">
+                    Синтезировано на основе клинических мета-анализов, ВОЗ и когортных исследований.
+                </p>
+            </div>
+            <div class="pt-6 border-t border-slate-800/60 text-slate-500 text-[11px] leading-relaxed">
+                <p id="footer-disclaimer">
+                    <strong>Отказ от ответственности:</strong> Данный интерактивный материал предназначен для научных, образовательных и исследовательских целей. Все графические элементы выполнены в соответствии со стандартами HTML5 Canvas и WebGL без внешних SVG-зависимостей.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const i18n = {
+            ru: {
+                navSubtitle: "Анализ родовой травмы новорожденных",
+                nav1: "Обзор", nav2: "Эпидемиология", nav3: "Кровоизлияния", nav4: "Молекулярные механизмы", nav5: "Отдаленные исходы", nav6: "Гипотермия",
+                badgeMeta: "🔬 СИНТЕЗ МЕТА-АНАЛИЗОВ", badgeGlobal: "ГЛОБАЛЬНЫЕ АКУШЕРСКИЕ И НЕВРОЛОГИЧЕСКИЕ ДАННЫЕ",
+                heroTitle: "Родовая травма и повреждения мозга новорожденных: <br><span class=\"bg-gradient-to-r from-sky-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent\">От ранних кровоизлияний до отдаленных исходов</span>",
+                heroDesc: "Комплексный систематический анализ биомеханики родов, спектра внутричерепных кровоизлияний, возрастной динамики хлоридных котранспортеров ($NKCC1/KCC2$) и долгосрочных нейропсихиатрических исходов (РАС, СДВГ, шизофрения).",
+                kpi1Label: "Травматизм Развитые/РС", kpi1Sub: "на 1 000 родов",
+                kpi2Label: "Бессимптомные СДК", kpi2Sub: "при естественных родах",
+                kpi3Label: "Асфиксия -> Риск РАС", kpi3Sub: "повышение риска РАС",
+                kpi4Label: "ВЖК III/IV ст. -> ДЦП", kpi4Sub: "отношение шансов ДЦП",
+                sec1Title: "1. Эпидемиология, факторы риска и акушерско-неонатальная система",
+                sec1Desc: "Механические силы, возникающие при прохождении через родовые пути, могут вызывать тяжелые структурные повреждения. Оперативное родоразрешение, анатомическое несоответствие и затяжные роды провоцируют резкий рост травматизма.",
+                chart1Title: "Акушерские факторы риска родовой травмы", chart1Badge: "Скорректированное ОШ (aOR)",
+                chart1Insight: "<strong class=\"text-slate-700\">Аналитический вывод:</strong> Дистоция плечиков является главным ведущим фактором механического риска (aOR 6.11), за которой следуют затяжные роды (aOR 5.45) и макросомия плода (aOR 5.06).",
+                cardDispTitle: "Глобальное неравенство в частоте родовой травмы",
+                cardDispDesc: "В то время как развитые страны (например, Финляндия) снизили показатели до <strong class=\"text-slate-800\">16.6 на 1 000</strong>, в развивающихся странах бремя достигает <strong class=\"text-slate-800\">34.0 на 1 000</strong>, а в Африке к югу от Сахары — <strong class=\"text-rose-600 font-semibold\">52.9 на 1 000</strong>.",
+                statUsLabel: "Частота в США", statCaLabel: "Частота в Канаде",
+                cardPsyTitle: "Психологическая травма матери",
+                cardPsyDesc: "Родовая травма затрагивает обоих участников родов. Осложненные роды и экстренная госпитализация ребенка в ОРИТ приводят к выраженному ПТСР у матерей.",
+                prog1Label: "Воспринимают роды как травму", prog2Label: "Симптомы посттравматического стресса", prog3Label: "Послеродовой ПТСР (клинический)",
+                sec2Title: "2. Ранние осложнения: спектр перинатальных кровоизлияний",
+                sec2Desc: "Повреждения сосудов варьируются от бессимптомных физиологических субдуральных гематом до катастрофических разрывов сосудов герминативного матрикса и субгалеального пространства.",
+                sdhBadge: "ДОБРОКАЧЕСТВЕННОЕ", sdhSub: "Доношенные", sdhTitle: "Субдуральное кровоизлияние (СДК)",
+                sdhDesc: "МРТ выявляет родовые СДК у <strong class=\"text-slate-800\">26%–46%</strong> здоровых доношенных новорожденных вследствие натяжения мостиковых вен при конфигурации головки.",
+                sdhOutcome: "<strong>Исход:</strong> Полное рассасывание за 25–30 дней. Отсутствие когнитивного дефицита в 24 месяца.",
+                sghBadge: "ОСТРАЯ УГРОЗА", sghSub: "Вакуум-экстракция", sghTitle: "Субгалеальное кровоизлияние (СГК)",
+                sghDesc: "Разрыв эмиссарных вен в рыхлую апоневротическую ткань. Может вмещать до <strong class=\"text-rose-600\">50% объема циркулирующей крови</strong>.",
+                sghRate1Label: "При спонтанных родах", sghRate2Label: "При вакуум-экстракции", sghRate3Label: "Последовательно Вакуум+Щипцы",
+                sghWarn: "<strong>Предупреждение:</strong> Соскальзывание чашечки вакуума вызывает сдвиговые деформации, шок и ДВС-синдром.",
+                ivhBadge: "ГЕРМИНАТИВНЫЙ МАТРИКС", ivhSub: "Недоношенные (<37 нед)", ivhTitle: "Внутрижелудочковое кровоизлияние (ВЖК)",
+                ivhDesc: "Поражает <strong class=\"text-slate-800\">20–25%</strong> детей с ОНМТ (<1500г) и до <strong class=\"text-slate-800\">50%</strong> с ЭНМТ (<750г) из-за незрелости ауторегуляции.",
+                ivhF1: "Перинатальная асфиксия", ivhF2: "Гиперкапния / Колебания pCO2", ivhF3: "Инвазивная ИВЛ",
+                ivhOutcome: "<strong>Отдаленный результат:</strong> Тяжелые ВЖК III/IV ст. повышают шанс развития ДЦП в <strong class=\"text-slate-800\">8.13 раза</strong>.",
+                plotly1Title: "Перинатальные вмешательства, влияющие на риск тяжелого ВЖК", plotly1Sub: "Отношение рисков (RR) по данным мета-анализов", plotly1Badge: "Рендеринг Plotly WebGL",
+                plotly1Desc: "<strong class=\"text-slate-700\">Клинический вывод:</strong> Антеннатальные кортикостероиды (RR 0.54) и объёмная ИВЛ (RR 0.51) снижают риск тяжелого ВЖК почти вдвое. Сцеживание пуповины (RR 1.82) у экстремально недоношенных повышает риск за счет перепадов венозного давления.",
+                sec3Title: "3. Молекулярная патофизиология: хлоридные котранспортеры и парадокс ГАМК",
+                sec3Desc: "Травматическая асфиксия и ГИЭ нарушают онтогенетическое созревание градиента хлора, из-за чего фенобарбитал парадоксально усиливает судорожную активность.",
+                diagTag: "СХЕМА СИНАПТИЧЕСКОГО МЕХАНИЗМА", cell1Title: "Зрелый мозг", cell1List: "<li>• Высокий <strong>KCC2</strong> (Экспорт Cl-)</li><li>• Низкий <strong>NKCC1</strong> (Импорт Cl-)</li><li>• Низкий внутриклеточный [Cl-]i</li><li class=\"pt-2 text-teal-300 font-semibold border-t border-slate-700\">ГАМК &rarr; Вход Cl- &rarr; Гиперполяризация (Торможение)</li>",
+                cell2Title: "Травмированный мозг", cell2List: "<li>• Высокий <strong>NKCC1</strong> (Импорт Cl-)</li><li>• Низкий <strong>KCC2</strong> (Экспорт Cl-)</li><li>• Высокий внутриклеточный [Cl-]i</li><li class=\"pt-2 text-rose-300 font-semibold border-t border-slate-700\">ГАМК &rarr; Выход Cl- &rarr; Деполяризация (Возбуждение!)</li>",
+                phenoTitle: "Парадокс фенобарбитала", phenoDesc: "Фенобарбитал открывает каналы GABA_A. В нейроне новорожденного с избытком хлора это вызывает <strong class=\"text-rose-200\">массивный выход ионов хлора</strong>, ускоряя деполяризацию и усиливая судороги.",
+                targetNote: "<strong>Терапевтическая мишень:</strong> Исследования сосредоточены на селективных активаторах <strong>KCC2 (например, CLP-257)</strong> для выведения хлора из клеток.",
+                chart4Title: "Профиль экспрессии котранспортеров", chart4Badge: "Онтогенез и Травма",
+                chart4Desc: "<strong class=\"text-slate-700\">Интерпретация:</strong> Ишемическая травма (красный контур) подавляет зрелый KCC2 и реактивирует эмбриональный NKCC1, возвращая мозг к судорожному состоянию.",
+                sec4Title: "4. Отдаленные осложнения: нейроонтогенетические и психиатрические исходы",
+                sec4Desc: "Раннее механическое и гипоксическое повреждение запускает стойкие изменения синаптического прунинга, нейровоспаления и функциональной связности мозга.",
+                chart5Title: "Факторы риска расстройств аутистического спектра (РАС)", chart5Sub: "Отношение шансов (ОШ) по данным когортных исследований", chart5Badge: "Модель двух ударов",
+                chart5Desc: "<strong class=\"text-slate-700\">Эпидемиологические данные:</strong> Неонатальный сепсис (ОШ 16.0) и тяжелая асфиксия (ОШ 12.6–13.4) являются сильнейшими интранатальными триггерами РАС.",
+                plotly2Title: "Риск СДВГ в зависимости от гестационного возраста", plotly2Sub: "Шведский национальный регистр (4 млн человек)", plotly2Badge: "Распространенность %",
+                plotly2Desc: "<strong class=\"text-slate-700\">Нарушения нейросетей:</strong> МРТ в покое показывает, что недоношенность нарушает антикорреляцию между сетью внимания и дефолт-системой мозга.",
+                cardSchizTitle: "Шизофрениеподобные расстройства", cardSchizBadge: "Акушерская гипотеза",
+                cardSchizDesc: "Ранние нейроонтогенетические повреждения остаются скрытыми до периода синаптического прунинга в юношеском возрасте.",
+                schizStat1Label: "Органическое поражение", schizStat2Label: "Тяжелая интранатальная гипоксия",
+                cardCpTitle: "Детский церебральный паралич (ДЦП)", cardCpBadge: "Структурный дефект",
+                cardCpDesc: "Перивентрикулярная лейкомаляция (ПВЛ) и ВЖК тяжелой степени разрушают кортикоспинальные тракты.",
+                cpStat1Label: "ВЖК III/IV ст. -> ДЦП", cpStat2Label: "Когнитивный дефицит",
+                sec5Title: "5. Клинический протокол гипотермии и матрица риска кровотечений",
+                sec5Desc: "Терапевтическая гипотермия снижает смертность при ГИЭ, но несет смертельную угрозу при наличии активного травматического кровотечения.",
+                coolProtTitle: "Протокол гипотермии", coolProtDesc: "Охлаждение до <strong class=\"text-slate-800\">33.0°C – 34.0°C на 72 часа</strong> замедляет апоптоз при вторичной энергетической недостаточности.",
+                coolIncTitle: "Критерии включения:", coolIncList: "<li>Срок гестации &ge; 36 недель</li><li>Начало строго в первые &le; 6 часов жизни</li><li>Оценка по Апгар &le; 5 на 10 мин или выраженный ацидоз (pH &lt; 7.00)</li><li>Клиническая энцефалопатия средней/тяжелой степени</li>",
+                coolExcTitle: "Абсолютные противопоказания:", coolExcList: "<li>Глубокая недоношенность (&lt;34 недель)</li><li>Масса тела при рождении &lt;1 750 г</li><li><strong class=\"text-rose-700\">Активное массивное кровотечение</strong></li>",
+                coagTitle: "Риск гипотермической коагулопатии", coagBadge: "КРИТИЧЕСКАЯ БЕЗОПАСНОСТЬ",
+                coagDesc: "Гипотермия угнетает ферменты свертывания и вызывает дисфункцию тромбоцитов. При недиагностированном субгалеальном кровоизлиянии охлаждение может привести к смертельному обескровливанию.",
+                coagP1Label: "Порог тромбоцитов", coagP1Sub: "Показана трансфузия",
+                coagP2Label: "Минимум фибриногена", coagP2Sub: "Криопреципитат",
+                coagP3Label: "Коагулограмма", coagP3Sub: "Удлинение АЧТВ",
+                ruleTitle: "Обязательное правило визуализации:", ruleDesc: "НСГ часто пропускает субгалеальные гематомы. УЗИ мягких тканей черепа, КТ/МРТ и коррекция коагулограммы должны предшествовать гипотермии при наличии родовой травмы.",
+                footerTitle: "Мета-аналитическая панель родовой травмы новорожденных",
+                footerSub: "Синтезировано на основе клинических мета-анализов, ВОЗ и когортных исследований.",
+                footerDisclaimer: "<strong>Отказ от ответственности:</strong> Данный интерактивный материал предназначен для научных, образовательных и исследовательских целей. Все графические элементы выполнены в соответствии со стандартами HTML5 Canvas и WebGL без внешних SVG-зависимостей.",
+                
+                // Chart Labels RU
+                obstetricLabels: ['Дистоция плечиков', 'Затяжные роды', 'Макросомия (>4000г)', 'Неправильное предлежание', 'Оперативные роды', 'Проживание в сельской местности'],
+                sdhLabels: ['Намет мозжечка', 'Затылочные доли', 'Супра и инфратенториально', 'Только инфратенториально'],
+                ivhYLabels: ['Антеннатальные стероиды', 'Объёмная ИВЛ', 'Индометацин', 'Этамзилат', 'Ранний ЭПО', 'Сцеживание пуповины'],
+                cotransLabels: ['Внутриклеточный Cl-', 'Уровень NKCC1 (импорт)', 'Уровень KCC2 (экспорт)', 'Возбуждающий потенциал ГАМК', 'Склонность к судорогам'],
+                cotransDs: ['Эмбриональное состояние', 'Зрелое состояние', 'Посттравматическое состояние (ГИЭ)'],
+                asdLabels: ['Неонатальный сепсис', 'Тяжелая асфиксия', 'Вагинальное кровотечение', 'Гипертензия беременных', 'Физическая родовая травма', 'Лихорадка у матери'],
+                adhdXLabels: ['Экстремально недоношенные (22-27н)', 'Умеренно недоношенные (28-33н)', 'Поздненедоношенные (34-36н)', 'Раннедоношенные (37-38н)', 'Доношенные (39-41н)']
+            },
+            en: {
+                navSubtitle: "Neonatal Brain Trauma Analysis",
+                nav1: "Overview", nav2: "Epidemiology", nav3: "Hemorrhages", nav4: "Molecular Mechanics", nav5: "Late Outcomes", nav6: "Hypothermia",
+                badgeMeta: "🔬 META-ANALYSIS SYNTHESIS", badgeGlobal: "GLOBAL OBSTETRIC & NEUROLOGICAL DATA",
+                heroTitle: "Neonatal Birth Trauma & Brain Injury: <br><span class=\"bg-gradient-to-r from-sky-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent\">From Early Hemorrhage to Late Sequelae</span>",
+                heroDesc: "An exhaustive meta-analytic breakdown of mechanical forces during parturition, early intracranial hemorrhages, chloride cotransporter developmental dynamics ($NKCC1/KCC2$), and long-term neurodevelopmental outcomes (ASD, ADHD, Schizophrenia).",
+                kpi1Label: "HIC vs LMIC Trauma Rate", kpi1Sub: "per 1,000 live births",
+                kpi2Label: "Asymptomatic SDH", kpi2Sub: "of term vaginal deliveries",
+                kpi3Label: "Asphyxia -> ASD Odds", kpi3Sub: "increased risk of ASD",
+                kpi4Label: "Grade III/IV IVH -> CP", kpi4Sub: "odds of Cerebral Palsy",
+                sec1Title: "1. Epidemiology, Risk Factors & Maternal-Neonatal Dyad",
+                sec1Desc: "Mechanical forces generated during descent through the birth canal can precipitate severe structural injury. Operative procedures, maternal-fetal spatial mismatch, and prolonged labor drive significant risk spikes.",
+                chart1Title: "Obstetric Risk Factors for Neonatal Trauma", chart1Badge: "Adjusted Odds Ratios (aOR)",
+                chart1Insight: "<strong class=\"text-slate-700\">Analytical Insight:</strong> Shoulder dystocia represents the single highest mechanical risk factor (aOR 6.11), closely followed by prolonged labor (aOR 5.45) and macrosomia (aOR 5.06).",
+                cardDispTitle: "Global Disparities in Birth Trauma",
+                cardDispDesc: "While High-Income Countries (HICs) like Finland reduced birth trauma rates to <strong class=\"text-slate-800\">16.6 per 1,000</strong>, Low- and Middle-Income Countries (LMICs) face a pooled burden of <strong class=\"text-slate-800\">34.0 per 1,000</strong>, reaching <strong class=\"text-rose-600 font-semibold\">52.9 per 1,000</strong> in sub-Saharan Africa.",
+                statUsLabel: "US Incidence", statCaLabel: "Canada Incidence",
+                cardPsyTitle: "Maternal-Neonatal Trauma Dyad",
+                cardPsyDesc: "Birth trauma is a dual-patient crisis. Complicated deliveries and emergent NICU admissions precipitate severe psychological trauma in mothers.",
+                prog1Label: "Perceive Birth as Traumatic", prog2Label: "Posttraumatic Stress Symptoms", prog3Label: "Full Diagnostic Postpartum PTSD",
+                sec2Title: "2. Early Complications: Perinatal Hemorrhage Spectrum",
+                sec2Desc: "Vascular injury spans a continuum from benign, physiologic dural molding to catastrophic germinal matrix or subgaleal vessel rupture.",
+                sdhBadge: "BENIGN / PHYSIOLOGIC", sdhSub: "Term Neonates", sdhTitle: "Subdural Hemorrhage (SDH)",
+                sdhDesc: "High-resolution MRI reveals birth-related SDH in <strong class=\"text-slate-800\">26% to 46%</strong> of asymptomatic term neonates due to cranial molding strain on bridging veins.",
+                sdhOutcome: "<strong>Outcome:</strong> Completely resolves by 25–30 days. Longitudinal MRI & cognitive follow-up at 24 months confirms zero neurodevelopmental deficit.",
+                sghBadge: "OBSTETRIC EMERGENCY", sghSub: "Vacuum Assisted", sghTitle: "Subgaleal Hemorrhage (SGH)",
+                sghDesc: "Rupture of emissary veins into the loose aponeurotic space. Can accommodate up to <strong class=\"text-rose-600\">50% of total infant blood volume</strong>.",
+                sghRate1Label: "Spontaneous Delivery Rate", sghRate2Label: "Vacuum Extraction Rate", sghRate3Label: "Vacuum + Forceps Sequential",
+                sghWarn: "<strong>Pop-Off Warning:</strong> Vacuum cup detachments strongly correlate with massive subgaleal shearing, shock, DIC, and mortality.",
+                ivhBadge: "GERMINATIV MATRIX", ivhSub: "Preterm (<37w)", ivhTitle: "Intraventricular Hemorrhage (IVH)",
+                ivhDesc: "Affects <strong class=\"text-slate-800\">20–25%</strong> of VLBW infants (<1500g) and up to <strong class=\"text-slate-800\">50%</strong> in neonates <750g due to deficient autoregulation.",
+                ivhF1: "Perinatal Asphyxia Risk", ivhF2: "Hypercapnia / Gas Shift", ivhF3: "Invasive Ventilation",
+                ivhOutcome: "<strong>Long-term Legacy:</strong> Severe Grade III/IV IVH increases odds of Cerebral Palsy by <strong class=\"text-slate-800\">8.13x</strong> and permanent cognitive delay.",
+                plotly1Title: "Perinatal Interventions Modulating Severe IVH Risk", plotly1Sub: "Effect Sizes (Risk Ratio) from Clinical Trial Meta-Analyses", plotly1Badge: "Plotly Canvas/WebGL Rendered",
+                plotly1Desc: "<strong class=\"text-slate-700\">Critical Clinical Takeaway:</strong> Antenatal corticosteroids (RR 0.54) and volume-targeted ventilation (RR 0.51) reduce severe IVH risk by nearly half. Cord milking (RR 1.82) significantly increases risk in extreme preterms.",
+                sec3Title: "3. Molecular Pathophysiology: Cation-Chloride Cotransporters & Paradoxical GABA",
+                sec3Desc: "Traumatic asphyxia and HIE disrupt the ontogenetic shift of transmembrane chloride gradients, causing standard antiseizure drugs like phenobarbital to paradoxically exacerbate seizures.",
+                diagTag: "SYNAPTIC MECHANISM DIAGRAM", cell1Title: "Mature Adult Brain", cell1List: "<li>• High <strong>KCC2</strong> (Cl- Exporter)</li><li>• Low <strong>NKCC1</strong> (Cl- Importer)</li><li>• Low Intracellular [Cl-]i</li><li class=\"pt-2 text-teal-300 font-semibold border-t border-slate-700\">GABA binding &rarr; Cl- Influx &rarr; Hyperpolarization (Inhibition)</li>",
+                cell2Title: "Neonatal / Traumatized Brain", cell2List: "<li>• High <strong>NKCC1</strong> (Cl- Importer)</li><li>• Low <strong>KCC2</strong> (Cl- Exporter)</li><li>• High Intracellular [Cl-]i</li><li class=\"pt-2 text-rose-300 font-semibold border-t border-slate-700\">GABA binding &rarr; Cl- Efflux &rarr; Depolarization (Excitability!)</li>",
+                phenoTitle: "The Phenobarbital Paradox", phenoDesc: "Phenobarbital opens GABA_A receptor channels. In the asphyxiated, chloride-overloaded neuron, this triggers a <strong class=\"text-rose-200\">massive efflux of chloride ions</strong>, accelerating depolarization and worsening seizures.",
+                targetNote: "<strong>Therapeutic Pivot:</strong> Modern research focuses on direct <strong>KCC2 functional enhancers (e.g., CLP-257)</strong> to pump chloride out without systemic side effects.",
+                chart4Title: "Cotransporter Expression Profiles", chart4Badge: "Ontogeny & Trauma",
+                chart4Desc: "<strong class=\"text-slate-700\">Radar Chart Interpretation:</strong> Hypoxic-ischemic injury (red line) suppresses mature KCC2 expression and reactivates immature NKCC1, reverting the brain to a seizure-prone state.",
+                sec4Title: "4. Late Complications: Neurodevelopmental & Psychiatric Trajectories",
+                sec4Desc: "Early mechanical and hypoxic brain trauma initiates permanent alterations in synaptic pruning, neuroinflammation, and functional connectivity across pediatric and adult life.",
+                chart5Title: "Perinatal Risk Factors for Autism Spectrum Disorder (ASD)", chart5Sub: "Pooled Odds Ratios (OR) & Risk Ratios (RR) from Epidemiological Cohorts", chart5Badge: "Two-Hit Model",
+                chart5Desc: "<strong class=\"text-slate-700\">Epidemiological Evidence:</strong> Neonatal sepsis (OR 16.0) and severe birth asphyxia (OR 12.6–13.42) represent the strongest intrapartum triggers for ASD.",
+                plotly2Title: "ADHD Risk by Gestational Age", plotly2Sub: "Swedish National Cohort Data (4M Individuals)", plotly2Badge: "Prevalence %",
+                plotly2Desc: "<strong class=\"text-slate-700\">Functional Connectivity Deficits:</strong> Preterm birth weakens anticorrelations between task-positive (attention) and Default Mode Networks (DMN).",
+                cardSchizTitle: "Schizophrenia & Psychotic Disorders", cardSchizBadge: "Obstetric Hypothesis",
+                cardSchizDesc: "Early neurodevelopmental lesions remain latent until aggressive synaptic pruning in late adolescence unmasks clinical psychosis.",
+                schizStat1Label: "Perinatal Brain Damage", schizStat2Label: "Severe Intrapartum Hypoxia",
+                cardCpTitle: "Cerebral Palsy & Motor Sequelae", cardCpBadge: "Structural Damage",
+                cardCpDesc: "Periventricular leukomalacia (PVL) and Grade III/IV IVH destroy descending corticospinal fibers and thalamocortical networks.",
+                cpStat1Label: "Grade III/IV IVH -> CP", cpStat2Label: "Neurocognitive Deficit",
+                sec5Title: "5. Clinical Management & Therapeutic Hypothermia Protocol",
+                sec5Desc: "Therapeutic hypothermia reduces HIE mortality and disability, but poses critical, life-threatening risks in neonates with active birth trauma hemorrhages.",
+                coolProtTitle: "Therapeutic Hypothermia Protocol", coolProtDesc: "Cooling to <strong class=\"text-slate-800\">33.0°C – 34.0°C for 72 hours</strong> slows cellular metabolism and suppresses apoptotic cascades.",
+                coolIncTitle: "Inclusion Thresholds:", coolIncList: "<li>Gestational Age &ge; 36 weeks</li><li>Initiated strictly within &le; 6 hours of birth</li><li>Apgar score &le; 5 at 10 minutes OR severe acidosis (pH &lt; 7.00)</li><li>Moderate to severe clinical encephalopathy</li>",
+                coolExcTitle: "Absolute Contraindications:", coolExcList: "<li>Severe Prematurity (&lt;34 weeks gestation)</li><li>Birth weight &lt;1,750 grams</li><li><strong class=\"text-rose-700\">Uncontrolled / Active Major Hemorrhage</strong></li>",
+                coagTitle: "Hypothermia-Induced Coagulopathy Hazard", coagBadge: "SAFETY CRITICAL",
+                coagDesc: "Hypothermia slows coagulation enzyme kinetics and causes platelet dysfunction. If initiated during an active birth bleed, cooling can transform it into fatal hemorrhage.",
+                coagP1Label: "Platelet Count Threshold", coagP1Sub: "Transfusion required",
+                coagP2Label: "Fibrinogen Minimum", coagP2Sub: "Cryoprecipitate indicated",
+                coagP3Label: "Coagulation Ratio", coagP3Sub: "Prolonged aPTT",
+                ruleTitle: "Mandatory Neuroimaging Safety Rule:", ruleDesc: "Cranial ultrasound frequently misses extracranial subgaleal bleeds. Aggressive imaging (CT / rapid MRI) and immediate coagulation correction must precede or accompany cooling.",
+                footerTitle: "Neonatal Brain Trauma Meta-Analysis Dashboard",
+                footerSub: "Compiled from clinical meta-analyses, WHO registry data, and neurodevelopmental cohort studies.",
+                footerDisclaimer: "<strong>Disclaimer:</strong> This dashboard is an academic synthesis intended for research, clinical education, and advanced study. All visualizations strictly comply with HTML5 Canvas and WebGL standards without external SVG dependencies.",
+                
+                // Chart Labels EN
+                obstetricLabels: ['Shoulder Dystocia', 'Prolonged Labor', 'Macrosomia (>4000g)', 'Fetal Malpresentation', 'Operative Vaginal Delivery', 'Rural Maternal Residence'],
+                sdhLabels: ['Tentorium Cerebelli', 'Occipital Lobes', 'Infra & Supratentorial Both', 'Infratentorial Only'],
+                ivhYLabels: ['Antenatal Steroids', 'Volume Vent', 'Indomethacin', 'Ethamsylate', 'Early ESAs', 'Cord Milking'],
+                cotransLabels: ['Intracellular Cl- Level', 'NKCC1 Importer Level', 'KCC2 Exporter Level', 'GABA Excitation Potential', 'Seizure Propensity'],
+                cotransDs: ['Immature / Fetal State', 'Mature Adult State', 'Post-Trauma / HIE State'],
+                asdLabels: ['Neonatal Sepsis', 'Severe Birth Asphyxia', 'Vaginal Bleeding', 'Pregnancy Hypertension', 'Physical Birth Trauma', 'Maternal Fever'],
+                adhdXLabels: ['Extremely Preterm (22-27w)', 'Moderately Preterm (28-33w)', 'Late Preterm (34-36w)', 'Early Term (37-38w)', 'Full Term (39-41w)']
+            }
+        };
+
+        let currentLang = 'ru';
+        let chartObstetricInstance = null;
+        let chartSDHInstance = null;
+        let chartCotransInstance = null;
+        let chartASDInstance = null;
+
+        function formatLabel(str, maxLen = 16) {
+            if (typeof str !== 'string' || str.length <= maxLen) return str;
+            const words = str.split(' ');
+            const lines = [];
+            let currentLine = '';
+            words.forEach(word => {
+                if ((currentLine + ' ' + word).trim().length > maxLen) {
+                    if (currentLine) lines.push(currentLine.trim());
+                    currentLine = word;
+                } else {
+                    currentLine += (currentLine ? ' ' : '') + word;
+                }
+            });
+            if (currentLine) lines.push(currentLine.trim());
+            return lines;
+        }
+
+        const sharedTooltipCallback = {
+            callbacks: {
+                title: function(tooltipItems) {
+                    const item = tooltipItems[0];
+                    let label = item.chart.data.labels[item.dataIndex];
+                    if (Array.isArray(label)) {
+                        return label.join(' ');
+                    } else {
+                        return label;
+                    }
+                }
+            }
+        };
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            const data = i18n[lang];
+
+            document.getElementById('btn-ru').className = lang === 'ru' ? "px-2.5 py-1 text-xs font-bold rounded transition bg-sky-600 text-white shadow" : "px-2.5 py-1 text-xs font-bold rounded transition text-slate-400 hover:text-white";
+            document.getElementById('btn-en').className = lang === 'en' ? "px-2.5 py-1 text-xs font-bold rounded transition bg-sky-600 text-white shadow" : "px-2.5 py-1 text-xs font-bold rounded transition text-slate-400 hover:text-white";
+
+            document.getElementById('nav-subtitle').innerText = data.navSubtitle;
+            document.getElementById('nav-1').innerText = data.nav1;
+            document.getElementById('nav-2').innerText = data.nav2;
+            document.getElementById('nav-3').innerText = data.nav3;
+            document.getElementById('nav-4').innerText = data.nav4;
+            document.getElementById('nav-5').innerText = data.nav5;
+            document.getElementById('nav-6').innerText = data.nav6;
+
+            document.getElementById('badge-meta').innerText = data.badgeMeta;
+            document.getElementById('badge-global').innerText = data.badgeGlobal;
+            document.getElementById('hero-title').innerHTML = data.heroTitle;
+            document.getElementById('hero-desc').innerHTML = data.heroDesc;
+
+            document.getElementById('kpi1-label').innerText = data.kpi1Label;
+            document.getElementById('kpi1-sub').innerText = data.kpi1Sub;
+            document.getElementById('kpi2-label').innerText = data.kpi2Label;
+            document.getElementById('kpi2-sub').innerText = data.kpi2Sub;
+            document.getElementById('kpi3-label').innerText = data.kpi3Label;
+            document.getElementById('kpi3-sub').innerText = data.kpi3Sub;
+            document.getElementById('kpi4-label').innerText = data.kpi4Label;
+            document.getElementById('kpi4-sub').innerText = data.kpi4Sub;
+
+            document.getElementById('sec1-title').innerText = data.sec1Title;
+            document.getElementById('sec1-desc').innerText = data.sec1Desc;
+            document.getElementById('chart1-title').innerText = data.chart1Title;
+            document.getElementById('chart1-badge').innerText = data.chart1Badge;
+            document.getElementById('chart1-insight').innerHTML = data.chart1Insight;
+
+            document.getElementById('card-disp-title').innerText = data.cardDispTitle;
+            document.getElementById('card-disp-desc').innerHTML = data.cardDispDesc;
+            document.getElementById('stat-us-label').innerText = data.statUsLabel;
+            document.getElementById('stat-ca-label').innerText = data.statCaLabel;
+
+            document.getElementById('card-psy-title').innerText = data.cardPsyTitle;
+            document.getElementById('card-psy-desc').innerText = data.cardPsyDesc;
+            document.getElementById('prog1-label').innerText = data.prog1Label;
+            document.getElementById('prog2-label').innerText = data.prog2Label;
+            document.getElementById('prog3-label').innerText = data.prog3Label;
+
+            document.getElementById('sec2-title').innerText = data.sec2Title;
+            document.getElementById('sec2-desc').innerText = data.sec2Desc;
+
+            document.getElementById('sdh-badge').innerText = data.sdhBadge;
+            document.getElementById('sdh-sub').innerText = data.sdhSub;
+            document.getElementById('sdh-title').innerText = data.sdhTitle;
+            document.getElementById('sdh-desc').innerHTML = data.sdhDesc;
+            document.getElementById('sdh-outcome').innerHTML = data.sdhOutcome;
+
+            document.getElementById('sgh-badge').innerText = data.sghBadge;
+            document.getElementById('sgh-sub').innerText = data.sghSub;
+            document.getElementById('sgh-title').innerText = data.sghTitle;
+            document.getElementById('sgh-desc').innerHTML = data.sghDesc;
+            document.getElementById('sgh-rate1-label').innerText = data.sghRate1Label;
+            document.getElementById('sgh-rate2-label').innerText = data.sghRate2Label;
+            document.getElementById('sgh-rate3-label').innerText = data.sghRate3Label;
+            document.getElementById('sgh-warn').innerHTML = data.sghWarn;
+
+            document.getElementById('ivh-badge').innerText = data.ivhBadge;
+            document.getElementById('ivh-sub').innerText = data.ivhSub;
+            document.getElementById('ivh-title').innerText = data.ivhTitle;
+            document.getElementById('ivh-desc').innerHTML = data.ivhDesc;
+            document.getElementById('ivh-f1').innerText = data.ivhF1;
+            document.getElementById('ivh-f2').innerText = data.ivhF2;
+            document.getElementById('ivh-f3').innerText = data.ivhF3;
+            document.getElementById('ivh-outcome').innerHTML = data.ivhOutcome;
+
+            document.getElementById('plotly1-title').innerText = data.plotly1Title;
+            document.getElementById('plotly1-sub').innerText = data.plotly1Sub;
+            document.getElementById('plotly1-badge').innerText = data.plotly1Badge;
+            document.getElementById('plotly1-desc').innerHTML = data.plotly1Desc;
+
+            document.getElementById('sec3-title').innerText = data.sec3Title;
+            document.getElementById('sec3-desc').innerText = data.sec3Desc;
+            document.getElementById('diag-tag').innerText = data.diagTag;
+            document.getElementById('cell1-title').innerText = data.cell1Title;
+            document.getElementById('cell1-list').innerHTML = data.cell1List;
+            document.getElementById('cell2-title').innerText = data.cell2Title;
+            document.getElementById('cell2-list').innerHTML = data.cell2List;
+            document.getElementById('pheno-title').innerText = data.phenoTitle;
+            document.getElementById('pheno-desc').innerHTML = data.phenoDesc;
+            document.getElementById('target-note').innerHTML = data.targetNote;
+
+            document.getElementById('chart4-title').innerText = data.chart4Title;
+            document.getElementById('chart4-badge').innerText = data.chart4Badge;
+            document.getElementById('chart4-desc').innerHTML = data.chart4Desc;
+
+            document.getElementById('sec4-title').innerText = data.sec4Title;
+            document.getElementById('sec4-desc').innerText = data.sec4Desc;
+            document.getElementById('chart5-title').innerText = data.chart5Title;
+            document.getElementById('chart5-sub').innerText = data.chart5Sub;
+            document.getElementById('chart5-badge').innerText = data.chart5Badge;
+            document.getElementById('chart5-desc').innerHTML = data.chart5Desc;
+
+            document.getElementById('plotly2-title').innerText = data.plotly2Title;
+            document.getElementById('plotly2-sub').innerText = data.plotly2Sub;
+            document.getElementById('plotly2-badge').innerText = data.plotly2Badge;
+            document.getElementById('plotly2-desc').innerHTML = data.plotly2Desc;
+
+            document.getElementById('card-schiz-title').innerText = data.cardSchizTitle;
+            document.getElementById('card-schiz-badge').innerText = data.cardSchizBadge;
+            document.getElementById('card-schiz-desc').innerText = data.cardSchizDesc;
+            document.getElementById('schiz-stat1-label').innerText = data.schizStat1Label;
+            document.getElementById('schiz-stat2-label').innerText = data.schizStat2Label;
+
+            document.getElementById('card-cp-title').innerText = data.cardCpTitle;
+            document.getElementById('card-cp-badge').innerText = data.cardCpBadge;
+            document.getElementById('card-cp-desc').innerText = data.cardCpDesc;
+            document.getElementById('cp-stat1-label').innerText = data.cpStat1Label;
+            document.getElementById('cp-stat2-label').innerText = data.cpStat2Label;
+
+            document.getElementById('sec5-title').innerText = data.sec5Title;
+            document.getElementById('sec5-desc').innerText = data.sec5Desc;
+            document.getElementById('cool-prot-title').innerText = data.coolProtTitle;
+            document.getElementById('cool-prot-desc').innerHTML = data.coolProtDesc;
+            document.getElementById('cool-inc-title').innerText = data.coolIncTitle;
+            document.getElementById('cool-inc-list').innerHTML = data.coolIncList;
+            document.getElementById('cool-exc-title').innerText = data.coolExcTitle;
+            document.getElementById('cool-exc-list').innerHTML = data.coolExcList;
+
+            document.getElementById('coag-title').innerText = data.coagTitle;
+            document.getElementById('coag-badge').innerText = data.coagBadge;
+            document.getElementById('coag-desc').innerText = data.coagDesc;
+            document.getElementById('coag-p1-label').innerText = data.coagP1Label;
+            document.getElementById('coag-p1-sub').innerText = data.coagP1Sub;
+            document.getElementById('coag-p2-label').innerText = data.coagP2Label;
+            document.getElementById('coag-p2-sub').innerText = data.coagP2Sub;
+            document.getElementById('coag-p3-label').innerText = data.coagP3Label;
+            document.getElementById('coag-p3-sub').innerText = data.coagP3Sub;
+            document.getElementById('rule-title').innerText = data.ruleTitle;
+            document.getElementById('rule-desc').innerText = data.ruleDesc;
+
+            document.getElementById('footer-title').innerText = data.footerTitle;
+            document.getElementById('footer-sub').innerText = data.footerSub;
+            document.getElementById('footer-disclaimer').innerHTML = data.footerDisclaimer;
+
+            renderCharts(data);
+        }
+
+        function renderCharts(data) {
+            if (chartObstetricInstance) chartObstetricInstance.destroy();
+            if (chartSDHInstance) chartSDHInstance.destroy();
+            if (chartCotransInstance) chartCotransInstance.destroy();
+            if (chartASDInstance) chartASDInstance.destroy();
+
+            const ctxObstetric = document.getElementById('chartObstetricRisks').getContext('2d');
+            chartObstetricInstance = new Chart(ctxObstetric, {
+                type: 'bar',
+                data: {
+                    labels: data.obstetricLabels.map(l => formatLabel(l, 16)),
+                    datasets: [{
+                        label: 'aOR',
+                        data: [6.11, 5.45, 5.06, 4.70, 3.19, 1.61],
+                        backgroundColor: ['#e11d48', '#0284c7', '#0d9488', '#8b5cf6', '#f59e0b', '#64748b'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: sharedTooltipCallback },
+                    scales: {
+                        x: { beginAtZero: true, title: { display: true, text: 'aOR', font: { size: 11 } }, grid: { color: '#f1f5f9' } },
+                        y: { grid: { display: false } }
+                    }
+                }
+            });
+
+            const ctxSDH = document.getElementById('chartSDHLocation').getContext('2d');
+            chartSDHInstance = new Chart(ctxSDH, {
+                type: 'doughnut',
+                data: {
+                    labels: data.sdhLabels.map(l => formatLabel(l, 16)),
+                    datasets: [{
+                        data: [74.5, 73.8, 66.1, 25.0],
+                        backgroundColor: ['#0d9488', '#0284c7', '#8b5cf6', '#f59e0b'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right', labels: { boxWidth: 12, font: { size: 10 } } },
+                        tooltip: sharedTooltipCallback
+                    },
+                    cutout: '60%'
+                }
+            });
+
+            const plotlyIVHData = [{
+                type: 'bar',
+                x: [0.54, 0.51, 0.65, 0.70, 0.72, 1.82],
+                y: data.ivhYLabels.map(l => formatLabel(l, 16)),
+                orientation: 'h',
+                marker: { color: ['#0d9488', '#0d9488', '#0284c7', '#0284c7', '#0284c7', '#e11d48'] }
+            }];
+
+            const plotlyIVHLayout = {
+                margin: { l: 130, r: 20, t: 20, b: 40 },
+                xaxis: { title: currentLang === 'ru' ? 'Отношение рисков (RR) < 1 = Протективно | > 1 = Риск' : 'Risk Ratio (RR) < 1 = Protective | > 1 = Risk', zeroline: true, zerolinecolor: '#94a3b8' },
+                yaxis: { automargin: true },
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                font: { family: 'Plus Jakarta Sans', size: 11, color: '#334155' }
+            };
+            Plotly.newPlot('plotlyIVHInterventions', plotlyIVHData, plotlyIVHLayout, { responsive: true, displayModeBar: false });
+
+            const ctxCotrans = document.getElementById('chartCotransporters').getContext('2d');
+            chartCotransInstance = new Chart(ctxCotrans, {
+                type: 'radar',
+                data: {
+                    labels: data.cotransLabels.map(l => formatLabel(l, 16)),
+                    datasets: [
+                        { label: data.cotransDs[0], data: [90, 85, 15, 95, 80], borderColor: '#0284c7', backgroundColor: 'rgba(2, 132, 199, 0.2)', pointBackgroundColor: '#0284c7' },
+                        { label: data.cotransDs[1], data: [15, 20, 95, 5, 10], borderColor: '#0d9488', backgroundColor: 'rgba(13, 148, 136, 0.2)', pointBackgroundColor: '#0d9488' },
+                        { label: data.cotransDs[2], data: [85, 80, 25, 90, 95], borderColor: '#e11d48', backgroundColor: 'rgba(225, 29, 72, 0.2)', pointBackgroundColor: '#e11d48' }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } },
+                        tooltip: sharedTooltipCallback
+                    },
+                    scales: { r: { suggestedMin: 0, suggestedMax: 100, ticks: { display: false } } }
+                }
+            });
+
+            const ctxASD = document.getElementById('chartASDRisks').getContext('2d');
+            chartASDInstance = new Chart(ctxASD, {
+                type: 'bar',
+                data: {
+                    labels: data.asdLabels.map(l => formatLabel(l, 16)),
+                    datasets: [{
+                        label: 'OR / RR',
+                        data: [16.0, 13.0, 7.7, 6.2, 4.9, 3.81],
+                        backgroundColor: ['#e11d48', '#e11d48', '#f59e0b', '#f59e0b', '#0284c7', '#0d9488'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: sharedTooltipCallback },
+                    scales: {
+                        y: { beginAtZero: true, title: { display: true, text: 'OR / RR', font: { size: 11 } }, grid: { color: '#f1f5f9' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            const plotlyADHDData = [{
+                type: 'scatter',
+                mode: 'lines+markers',
+                x: data.adhdXLabels,
+                y: [12.1, 7.0, 5.7, 4.8, 4.5],
+                marker: { size: 10, color: '#f59e0b' },
+                line: { color: '#f59e0b', width: 3 }
+            }];
+
+            const plotlyADHDLayout = {
+                margin: { l: 40, r: 20, t: 20, b: 80 },
+                yaxis: { title: currentLang === 'ru' ? 'СДВГ (%)' : 'ADHD (%)', range: [0, 14] },
+                xaxis: { tickangle: -25 },
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                plot_bgcolor: 'rgba(0,0,0,0)',
+                font: { family: 'Plus Jakarta Sans', size: 10, color: '#334155' }
+            };
+            Plotly.newPlot('plotlyADHDGradient', plotlyADHDData, plotlyADHDLayout, { responsive: true, displayModeBar: false });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            setLanguage('ru');
+        });
+    </script>
+</body>
+</html>
